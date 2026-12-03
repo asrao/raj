@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ brand_name }}</title>
+    <style>
+:root {
+    --pink: #c2185b;
+    --page: #fff7f9;
+    --border: #f5c5d6;
+    --ink: #161520;
+    --green: #0f7b6c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Arial Narrow", "Bahnschrift SemiCondensed", "Segoe UI", sans-serif;
+    line-height: 1.55;
+}
+
+.challenge-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 5.5rem;
+    padding: 0.9rem 4vw 1rem;
+    background: var(--pink);
+    color: #fff;
+}
+
+.challenge-banner a {
+    margin-left: auto;
+    color: #fff;
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+}
+
+.site-footer {
+    margin-top: auto;
+    padding: 1rem;
+    border-top: 1px solid var(--border);
+    background: #fff;
+    text-align: center;
+}
+
+.challenge-banner p {
+    margin: 0;
+}
+
+.challenge-banner .challenge-brand {
+    margin-bottom: 0.125rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.challenge-main {
+    width: min(38.75rem, calc(100% - 2rem));
+    margin: 1.5rem auto 3rem;
+    position: relative;
+    left: 0.75rem;
+}
+
+.challenge-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 19.5rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.challenge-intro h1 {
+    margin: 0;
+    font-size: clamp(2.125rem, 5.5vw, 2.875rem);
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+}
+
+.challenge-intro p {
+    margin: 1rem 0;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+}
+
+.challenge-button {
+    display: inline-block;
+    padding: 0.95rem 1.3rem;
+    border-radius: 999px;
+    background: var(--pink);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.challenge-button:hover {
+    background: #a1134b;
+}
+
+.challenge-button:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+}
+
+.answer-preview {
+    position: relative;
+    margin: 4rem 0 0;
+    padding: 1.4rem 1rem 1.75rem;
+    border: 2px solid var(--pink);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0.4rem 0.6rem 0 #fae2eb;
+}
+
+.answer-preview figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed var(--border);
+    color: var(--pink);
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-transform: uppercase;
+}
+
+.answer-preview table {
+    width: 100%;
+    margin-top: 0.45rem;
+    border-spacing: 0;
+    font-size: 0.9rem;
+}
+
+.answer-preview th {
+    padding-right: 0.25rem;
+    font-weight: 500;
+    text-align: left;
+}
+
+.answer-preview td {
+    padding: 0.37rem 0;
+    text-align: center;
+}
+
+.answer-preview td span {
+    display: inline-grid;
+    width: 1.45rem;
+    height: 1.75rem;
+    place-items: center;
+    border: 2px solid var(--pink);
+    border-radius: 50%;
+    color: var(--pink);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.answer-preview td .marked {
+    background: var(--pink);
+    color: #fff;
+}
+
+.rank-badge {
+    position: absolute;
+    right: -0.3rem;
+    bottom: -1rem;
+    margin: 0;
+    padding: 0.4rem 0.85rem;
+    font-size: 1.075rem;
+    transform: rotate(-8deg);
+    border-radius: 0.55rem;
+    background: var(--green);
+    box-shadow: 0 4px 10px #16152033;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.challenge-steps {
+    margin-top: 1rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: #fff;
+}
+
+.challenge-steps h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.7rem;
+    line-height: 1.25;
+}
+
+.challenge-steps ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.challenge-steps li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+    counter-increment: step;
+}
+
+.challenge-steps li + li {
+    border-top: 1px solid var(--border);
+}
+
+.challenge-steps li::before {
+    display: inline-grid;
+    flex: 0 0 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border: 2px solid var(--pink);
+    border-radius: 50%;
+    color: var(--pink);
+    content: counter(step);
+}
+
+@media (max-width: 36rem) {
+    .challenge-banner { padding-inline: 1rem; }
+    .challenge-hero { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .challenge-main { left: 0; }
+    .answer-preview { width: min(100%, 19rem); margin-top: 0; }
+    .challenge-steps { margin-top: 2.75rem; }
+}
+.registration-terms {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--page);
+}
+
+.registration-terms h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+}
+
+.registration-terms ol {
+    margin: 0 0 1rem;
+    padding-inline-start: 1.25rem;
+}
+
+.registration-terms li + li {
+    margin-top: 0.35rem;
+}
+
+.terms-acceptance {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.terms-acceptance input {
+    accent-color: var(--pink);
+}
+
+    </style>
+    <link rel="stylesheet" href="/static/styles.css?v=pink-header">
+</head>
+<body>
+      <header class="challenge-banner">
+        <div>
+            <p class="challenge-brand">{{ brand_name }}</p>
+            <p>10th Class MCQ Challenge &middot; SSC (Telangana) &middot; CBSE &middot; ICSE</p>
+        </div>
+        <a href="/index.html" data-share-challenge aria-live="polite">Share with Friends</a>
+    </header>
+
+
+
+    <main class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2>Candidate Registration</h2>
+                <p>Choose your board here. You can select your subjects before starting the test.</p>
+            </div>
+
+            <div id="alertBox" class="alert"></div>
+
+            <form id="registrationForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="username">Full Name / Username <span class="req">*</span></label>
+                        <input type="text" id="username" name="username" required placeholder="e.g. Aarav Sharma">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fathername">Father's Name <span class="req">*</span></label>
+                        <input type="text" id="fathername" name="fathername" required minlength="2" maxlength="100" placeholder="Enter father's full name">
+                    </div>
+
+                    <div class="form-group">
+					                        <label for="contact_number">Contact Number <span class="req">*</span></label>
+					                        <input type="tel" id="contact_number" name="contact_number" disabled>
+					                        <a id="enterContactOnHomepage" href="/">Enter your contact number on the homepage</a>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="school">School <span class="req">*</span></label>
+                        <input type="text" id="school" name="school" required maxlength="50" placeholder="Enter school name">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="address">Address <span class="req">*</span></label>
+                        <input type="text" id="address" name="address" autocomplete="address-line1" required placeholder="House or flat number, building name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="street">Street <span class="req">*</span></label>
+                        <input type="text" id="street" name="street" autocomplete="address-line2" required placeholder="Street name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">City <span class="req">*</span></label>
+                        <input type="text" id="city" name="city" autocomplete="address-level2" required placeholder="City name">
+                    </div>
+
+                    <fieldset class="choice-group full-width">
+                        <legend>Board <span class="req">*</span></legend>
+                        <div class="subjects-grid">
+                            <label class="subject-chip"><input type="radio" name="board" value="SSC" required> SSC</label>
+                            <label class="subject-chip"><input type="radio" name="board" value="CBSE" required> CBSE</label>
+                            <label class="subject-chip"><input type="radio" name="board" value="ICSE" required> ICSE</label>
+                        </div>
+                    </fieldset>
+                </div>
+                <section class="registration-terms" aria-labelledby="registrationTermsTitle">
+				                    <h3 id="registrationTermsTitle">Terms and conditions</h3>
+				                    <ol>
+				                        {% for term in terms %}
+				                        <li>{{ term }}</li>
+				                        {% endfor %}
+				                    </ol>
+				                    <label class="terms-acceptance">
+				                        <input type="checkbox" id="acceptTerms" name="accept_terms" required>
+				                        I accept the terms and conditions
+				                    </label>
+                </section>
+
+
+                <div class="registration-actions">
+                    <button type="submit" id="submitBtn" class="btn btn-primary" disabled>
+                        Register &amp; Start Assessment &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+    {% include "_footer.html" %}
+
+
+       <script>
+	           const form = document.getElementById("registrationForm");
+			           const alertBox = document.getElementById("alertBox");
+			           const submitBtn = document.getElementById("submitBtn");
+			           const acceptTerms = document.getElementById("acceptTerms");
+			           const contactInput = document.getElementById("contact_number");
+			           const enterContactOnHomepage = document.getElementById("enterContactOnHomepage");
+
+			           function updateSubmitAvailability() {
+			               submitBtn.disabled = !acceptTerms.checked || !contactInput.value;
+			           }
+
+			           function loadContactFromHomepage() {
+			               const number = sessionStorage.getItem("mcq_registration_contact") || "";
+			               contactInput.value = /^[0-9]{10}$/.test(number) ? number : "";
+			               enterContactOnHomepage.hidden = Boolean(contactInput.value);
+			               updateSubmitAvailability();
+			           }
+
+			           acceptTerms.addEventListener("change", updateSubmitAvailability);
+			           window.addEventListener("pageshow", loadContactFromHomepage);
+			           loadContactFromHomepage();
+
+			           function showAlert(message, type) {
+			               alertBox.textContent = message;
+			               alertBox.className = `alert ${type}`;
+			           }
+
+			           form.addEventListener("submit", (e) => {
+			               e.preventDefault();
+			               if (submitBtn.disabled || !acceptTerms.checked) return;
+			               alertBox.className = "alert";
+
+			               const username = document.getElementById("username").value.trim();
+			               const fathername = document.getElementById("fathername").value.trim();
+			               const contact_number = contactInput.value.trim();
+			               const school = document.getElementById("school").value.trim();
+			               const addressLine = document.getElementById("address").value.trim();
+			               const street = document.getElementById("street").value.trim();
+			               const city = document.getElementById("city").value.trim();
+
+			               const board = form.querySelector('input[name="board"]:checked')?.value;
+
+			               if (!username || !fathername || !contact_number || !school || !addressLine || !street || !city) {
+			                   showAlert("Please fill in all mandatory registration fields.", "error");
+			                   return;
+			               }
+
+			               if (!board) {
+			                   showAlert("Please select a board to proceed.", "error");
+			                   return;
+			               }
+
+			               const address = [addressLine, street, city].join(", ");
+			               if ([...address].length > 500) {
+			                   showAlert("The combined address must be 500 characters or fewer.", "error");
+			                   return;
+			               }
+
+			               submitBtn.disabled = true;
+			               try {
+			                   const student = {fathername, username, contact_number, school, address, board};
+			                   sessionStorage.setItem("mcq_test_state", JSON.stringify({student}));
+			                   window.location.href = "/test";
+			               } catch (err) {
+			                   showAlert(err.message, "error");
+			                   updateSubmitAvailability();
+			               }
+        });
+
+    </script>
+</body>
+</html>

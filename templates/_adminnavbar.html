@@ -1,0 +1,17 @@
+{% macro navbar(student_badge=false, back_to_admin=false) %}
+<header class="challenge-banner">
+    <div>
+        <p class="challenge-brand">{{ brand_name }}</p>
+        <p>10th Class MCQ Challenge &middot; SSC (Telangana) &middot; CBSE &middot; ICSE</p>
+    </div>
+    <div class="navbar-actions">
+        {% if student_badge %}
+        <div id="studentBadge" class="navbar-student"></div>
+        {% endif %}
+        {% if back_to_admin %}
+        <a class="btn btn-secondary admin-back" href="/admin">Back to admin</a>
+        {% endif %}
+       
+    </div>
+</header>
+{% endmacro %}

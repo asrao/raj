@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Admin</title>
+    <link rel="stylesheet" href="/static/styles.css?v=pink-header">
+    <link rel="stylesheet" href="/static/admin.css">
+    <script src="/static/admin.js?v=board-filter" defer></script>
+</head>
+<body>
+    {% from "_adminnavbar.html" import navbar %}
+    {{ navbar() }}
+
+    <main class="container admin">
+        <section class="card" aria-labelledby="upload-title">
+            <div class="admin-tools">
+
+                <div class="admin-controls" role="group" aria-label="Registration and submission actions">
+                    <a class="btn btn-secondary" href="/admin/ranks">View ranks</a>
+                    <a class="btn btn-secondary" href="/admin/export.xlsx">Download registrations and submissions</a>
+                    <button type="button" id="deleteRecords" class="btn btn-danger">Delete all registrations and submissions</button>
+                </div>
+            </div>
+            <form class="admin-controls" id="uploadForm" enctype="multipart/form-data">
+                <div class="admin-upload-intro">
+                    <h2 id="upload-title">Upload questions</h2>
+                    <p id="workbook-help">Upload an .xlsx file with QID, Board, Subject, Question, OptionA, OptionB, OptionC, OptionD, and Answer columns. Use A, B, C, or D for Answer.</p>
+                </div>
+                <label class="admin-file-label">
+                    Excel workbook
+                    <input type="file" name="workbook" accept=".xlsx" required aria-describedby="workbook-help">
+                </label>
+                <button class="btn btn-primary" type="submit" id="uploadButton">Upload questions</button>
+            </form>
+            <p id="busyStatus" class="admin-busy" role="status" hidden>
+                <span class="preparing-spinner" aria-hidden="true"></span>
+                <span id="busyMessage"></span>
+            </p>
+            <p id="adminStatus" class="alert" role="status"></p>
+        </section>
+
+        <section class="card" aria-labelledby="password-title">
+            <details>
+                <summary id="password-title">Change admin password</summary>
+                <form class="admin-password-form" id="passwordForm" method="post" action="/admin/password">
+                    <p id="passwordHelp">Use 12 to 128 characters from a standard English keyboard.</p>
+                    <label>
+                        Current password
+                        <input type="password" name="current_password" autocomplete="current-password" required>
+                    </label>
+                    <label>
+                        New password
+                        <input type="password" name="new_password" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="passwordHelp">
+                    </label>
+                    <label>
+                        Confirm new password
+                        <input type="password" name="confirm_password" autocomplete="new-password" minlength="12" maxlength="128" required>
+                    </label>
+                    <button type="submit" class="btn btn-primary" id="passwordButton">Change password</button>
+                    <p id="passwordStatus" class="alert" role="status"></p>
+                </form>
+            </details>
+        </section>
+         <section class="card" aria-labelledby="remarks-title">
+		            <div class="admin-tools">
+		                <h2 id="remarks-title">Remarks</h2>
+		                <a class="btn btn-primary" href="{{ request.url_for('download_remarks').path }}">Download remarks (PDF)</a>
+		            </div>
+		        </section>
+         <form method="get" action="/admin/questions/export.xlsx" class="admin-controls question-export">
+		                <label for="exportBoard">
+		                    Board
+		                    <select id="exportBoard" name="board">
+		                        <option value="">All boards</option>
+		                        {% for board in boards %}
+		                        <option value="{{ board }}">{{ 'Shared questions (ALL)' if board|lower == 'all' else board }}</option>
+		                        {% endfor %}
+		                    </select>
+		                </label>
+		                <label for="exportSubject">
+		                    Subject
+		                    <select id="exportSubject" name="subject">
+		                        <option value="">All subjects</option>
+		                        {% for name in subjects %}
+		                        <option value="{{ name }}">{{ name }}</option>
+		                        {% endfor %}
+		                    </select>
+		                </label>
+		                <button type="submit" class="btn btn-primary">Download questions (Excel)</button>
+            </form>
+        <section class="card" aria-labelledby="bank-title">
+            <div class="admin-tools">
+                <div>
+                    <h2 id="bank-title">Question bank</h2>
+                    <p>{{ total }} {% if query or subject or selected_board %}matching {% endif %}question{% if total != 1 %}s{% endif %}</p>
+                </div>
+                <form method="get" action="{{ request.url_for('admin_page').path }}" class="admin-controls admin-search" role="search">
+                    <select id="boardFilter" name="board" aria-label="Filter questions by board">
+                        <option value="">All boards</option>
+                        {% for name in boards %}
+                        <option value="{{ name }}"{% if name|lower == selected_board|lower %} selected{% endif %}>{{ 'Shared questions (ALL)' if name|lower == 'all' else name }}</option>
+                        {% endfor %}
+                    </select>
+                    <select id="subjectFilter" name="subject" aria-label="Filter questions by subject">
+                        <option value="">All subjects</option>
+                        {% for name in subjects %}
+                        <option value="{{ name }}"{% if name == subject %} selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="admin-controls admin-search-query">
+                        <input type="text" name="q" value="{{ query }}" maxlength="150"
+                               placeholder="Search QID, subject, or question" aria-label="Search questions">
+                        <button type="submit" class="btn btn-secondary">Search</button>
+                    </div>
+                    {% if query or subject or selected_board %}<a href="{{ request.url_for('admin_page').path }}">Clear filters</a>{% endif %}
+                </form>
+            </div>
+
+
+
+            <div class="admin-controls admin-delete-controls">
+                <button type="button" id="deleteSelected" class="btn btn-secondary" disabled>Delete selected</button>
+                <button type="button" id="deleteAll" class="btn btn-danger">Delete all questions</button>
+                <span id="selectionCount" aria-live="polite"></span>
+            </div>
+
+            {% if questions %}
+            <div class="admin-table-scroll">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col"><input type="checkbox" id="selectPage" aria-label="Select all questions on this page"></th>
+                            <th scope="col">QID</th>
+                            <th scope="col">Board</th>
+                            <th scope="col">Subject</th>
+                            <th scope="col">Question</th>
+                            <th scope="col">Answer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for question in questions %}
+                        <tr>
+                            <td><input type="checkbox" class="question-select" value="{{ question.QID }}" aria-label="Select question {{ question.QID }}"></td>
+                            <td>{{ question.QID }}</td>
+                            <td>{{ question.Board }}</td>
+                            <td>{{ question.Subject }}</td>
+                            <td>{{ question.Question }}</td>
+                            <td>{{ question.Answer }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="admin-empty">No questions found.</p>
+            {% endif %}
+
+            {% if pages > 1 %}
+            <nav class="admin-pagination" aria-label="Question pages">
+                {% if page > 1 %}<a class="btn btn-secondary" href="?q={{ query|urlencode }}&amp;subject={{ subject|urlencode }}&amp;board={{ selected_board|urlencode }}&amp;page={{ page - 1 }}">Previous</a>{% endif %}
+                <span>Page {{ page }} of {{ pages }}</span>
+                {% if page < pages %}<a class="btn btn-secondary" href="?q={{ query|urlencode }}&amp;subject={{ subject|urlencode }}&amp;board={{ selected_board|urlencode }}&amp;page={{ page + 1 }}">Next</a>{% endif %}
+            </nav>
+            {% endif %}
+        </section>
+    </main>
+    {% include "_footer.html" %}
+</body>
+</html>

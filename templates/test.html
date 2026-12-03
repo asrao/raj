@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Assessment | MCQ Assessment Portal</title>
+    <link rel="stylesheet" href="/static/styles.css?v=completed-subjects">
+</head>
+<body>
+     {% from "_navbar.html" import navbar %}
+	    {{ navbar(student_badge=true) }}
+
+	    <main class="container">
+	        <div id="alertBox" class="alert"></div>
+
+	        <section class="card" id="boardCard" aria-labelledby="boardTitle" hidden>
+	            <div class="card-header">
+	                <h2 id="boardTitle">Choose a subject</h2>
+	                <p id="setupBoard"></p>
+	                <p>20 questions &middot; 15 minutes per subject</p>
+	                <p id="challengeProgress" role="status"></p>
+	            </div>
+	            <form id="boardForm">
+	                <div id="legacyBoardPicker" hidden>
+	                    <label for="testBoard">Board <span class="req">*</span></label>
+	                    <select id="testBoard" name="board" required>
+	                        <option value="" disabled selected>Select a board</option>
+	                        {% for board in boards %}
+	                        <option value="{{ board }}">{{ 'All boards' if board|lower == 'all' else board }}</option>
+	                        {% endfor %}
+	                    </select>
+	                </div>
+	                <fieldset id="testSubjects" class="choice-group">
+	                    <legend>Subject <span class="req">*</span></legend>
+	                    <div class="subjects-grid">
+	                        {% for subject in subjects %}
+	                        <label class="subject-chip"><input type="radio" name="subject" value="{{ subject }}" required> <span>{{ subject }}</span><small class="subject-state" hidden>Submitted</small></label>
+	                        {% endfor %}
+	                    </div>
+	                </fieldset>
+	                {% if not subjects %}<p>No subjects are available in the question bank.</p>{% endif %}
+	                <div class="registration-actions">
+	                    <a id="backToRegistration" href="/register.html" class="btn btn-secondary" style="text-decoration: none;">Back to registration</a>
+	                    <div id="preparingStatus" class="preparing-status" role="status" hidden>
+	                        <span class="preparing-spinner" aria-hidden="true"></span>
+	                        <span>Test is being prepared</span>
+	                    </div>
+	                    <button id="startTestBtn" type="submit" class="btn btn-primary"{% if not subjects %} disabled{% endif %}>Start test</button>
+	                </div>
+	            </form>
+	        </section>
+
+	        <!-- Active Test Container -->
+	        <div class="card" id="testCard" style="display: none;">
+	            <div class="test-top-bar">
+	                <div>
+	                    <strong id="progressText">Question 1 of 20</strong>
+	                    <div style="font-size: 0.85rem; color: var(--text-muted);" id="subjectsText"></div>
+	                </div>
+	                <div class="timer-box" id="timerBox">
+	                    <span>Time left:</span>
+	                    <span id="timerDisplay">15:00</span>
+	                </div>
+	            </div>
+
+	            <!-- Current Question Content -->
+	            <div>
+	                <span class="subject-tag" id="questionSubject">Subject</span>
+	                <div class="question-text" id="questionText">Loading question...</div>
+	                <div class="options-list" id="optionsList"></div>
+	            </div>
+
+	            <!-- Backward / Forward / Submit Controls -->
+	            <div class="test-actions">
+	                <button type="button" id="prevBtn" class="btn btn-secondary">&larr; Previous</button>
+	                <div style="display: flex; gap: 0.75rem;">
+	                    <button type="button" id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+	                    <button type="button" id="submitTestBtn" class="btn btn-success">Submit Test</button>
+	                </div>
+	            </div>
+	            <div class="submission-status" id="submissionStatus" role="status" hidden>
+	                <span class="preparing-spinner" aria-hidden="true"></span>
+	                <span>Submitting your test. Please wait.</span>
+	            </div>
+	        </div>
+
+	        <!-- Post-Submission Result Card -->
+	        <div class="card" id="resultCard" style="display: none;">
+	            <div class="card-header">
+	                <h2>Test Submitted Successfully</h2>
+	                <p id="submissionRef">Your responses have been saved.</p>
+	                <p id="rankProgress"></p>
+	            </div>
+
+	            <div class="summary-grid">
+	                <div class="stat-box">
+	                    <div class="value" id="statScore">0%</div>
+	                    <div class="label">Final Score</div>
+	                </div>
+	                <div class="stat-box">
+	                    <div class="value" id="statCorrect">0 / 0</div>
+	                    <div class="label">Correct Answers</div>
+	                </div>
+	                <div class="stat-box">
+	                    <div class="value" id="statTime">0s</div>
+	                    <div class="label">Total Time Taken</div>
+	                </div>
+	            </div>
+
+	            <form class="remarks-form" id="remarksForm" method="post" hidden>
+	                <div class="form-group">
+	                    <label for="candidateRemarks">Please share your thoughts/suggestions</label>
+	                    <textarea id="candidateRemarks" rows="4" maxlength="1024" required aria-describedby="remarksHelp"></textarea>
+	                    <small id="remarksHelp">Up to 1,024 characters.</small>
+	                </div>
+	                <button type="submit" class="btn btn-primary" id="submitRemarksBtn">Submit Remarks</button>
+	                <p id="remarksStatus" class="alert" role="status"></p>
+	            </form>
+
+	            <div class="result-actions">
+	                <button type="button" id="nextSubjectBtn" class="btn btn-secondary" hidden>Choose next subject</button>
+	                <a class="btn btn-secondary" href="{{ request.url_for('challenge_landing').path }}" style="text-decoration: none;">Take another test</a>
+	                <button type="button" id="downloadResultBtn" class="btn btn-primary">Download Test Result (PDF)</button>
+	            </div>
+	        </div>
+	        <section class="card previous-results" id="previousResults" aria-labelledby="previousResultsTitle" hidden>
+	            <div class="card-header">
+	                <h2 id="previousResultsTitle">Previous test results</h2>
+	            </div>
+	            <form id="previousResultsForm" method="post">
+	                <div class="form-group">
+	                    <label for="previousResultDate">Test date</label>
+	                    <select id="previousResultDate" name="test_date" required></select>
+	                </div>
+	                <button id="downloadPreviousResult" class="btn btn-primary" type="submit">Download previous results (PDF)</button>
+	                <p id="previousResultsStatus" class="alert" role="status"></p>
+	            </form>
+	        </section>
+	    </main>
+	    {% include "_footer.html" %}
+
+	    <script>
+	        const stateKey = "mcq_test_state";
+	        const reentryKey = "mcq_test_new_visit";
+
+	        function protectTestHistory(force = false) {
+	            if (force || !history.state?.testPage) {
+	                history.pushState({...history.state, testPage: true}, "");
+	            }
+	        }
+
+	        protectTestHistory();
+	        window.addEventListener("popstate", () => protectTestHistory());
+	        document.addEventListener("click", () => protectTestHistory(true), {capture: true, once: true});
+	        window.addEventListener("pageshow", event => {
+	            if (event.persisted) {
+	                sessionStorage.setItem(reentryKey, "1");
+	                window.location.reload();
+	            }
+	        });
+
+	        async function openTestPage() {
+	            const saved = JSON.parse(sessionStorage.getItem(stateKey));
+	            if (!saved) {
+	                window.location.replace("/");
+	                return;
+	            }
+	            const navigation = performance.getEntriesByType("navigation")[0];
+	            const freshVisit = sessionStorage.getItem(reentryKey) === "1" || navigation?.type !== "reload";
+	            sessionStorage.removeItem(reentryKey);
+	            if (saved.fromHomepage) {
+	                delete saved.fromHomepage;
+	                sessionStorage.setItem(stateKey, JSON.stringify(saved));
+	            } else if (freshVisit && saved.challengeToken) {
+	                try {
+	                    const result = await postJson("/api/challenge/restart", {token: saved.challengeToken});
+	                    const state = {student: {board: result.board}, challengeToken: result.token, lookupSession: true};
+	                    sessionStorage.setItem(stateKey, JSON.stringify(state));
+	                    prepareTest(state);
+	                } catch {
+	                    window.location.replace("/");
+	                }
+	                return;
+	            }
+	            if (saved.startedAt) initializeTest(saved);
+	            else prepareTest(saved);
+	        }
+
+	        openTestPage();
+
+	        function newToken() {
+	            const bytes = crypto.getRandomValues(new Uint8Array(16));
+	            return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+	        }
+
+	        async function postJson(endpoint, payload) {
+	            const response = await fetch(endpoint, {
+	                method: "POST",
+	                headers: {"Content-Type": "application/json"},
+	                body: JSON.stringify(payload),
+	            });
+	            const data = await response.json();
+	            if (!response.ok) {
+	                const detail = Array.isArray(data.detail)
+	                    ? data.detail.map(item => item.msg).join(", ")
+	                    : data.detail || "The request could not be completed.";
+	                throw new Error(detail);
+	            }
+	            return data;
+	        }
+
+	        async function savePdfDownload(response, filename) {
+	            const url = URL.createObjectURL(await response.blob());
+	            const link = document.createElement("a");
+	            link.href = url;
+	            link.download = filename;
+	            document.body.appendChild(link);
+	            link.click();
+	            link.remove();
+	            setTimeout(() => URL.revokeObjectURL(url), 30000);
+	        }
+
+	        async function loadPreviousResults(token) {
+	            const section = document.getElementById("previousResults");
+	            const form = document.getElementById("previousResultsForm");
+	            const select = document.getElementById("previousResultDate");
+	            const button = document.getElementById("downloadPreviousResult");
+	            const status = document.getElementById("previousResultsStatus");
+	            try {
+	                const {dates} = await postJson("/api/challenge/history", {token});
+	                if (!dates.length || document.getElementById("testCard").style.display === "block") return;
+
+	                select.replaceChildren();
+	                for (const {value, label} of dates) {
+	                    const option = document.createElement("option");
+	                    option.value = value;
+	                    option.textContent = label;
+	                    select.appendChild(option);
+	                }
+	                section.hidden = false;
+	                form.onsubmit = async event => {
+	                    event.preventDefault();
+	                    if (button.disabled || !select.value) return;
+	                    button.disabled = true;
+	                    status.className = "alert";
+	                    const test_date = select.value;
+	                    const dateLabel = select.selectedOptions[0].textContent;
+	                    try {
+	                        const response = await fetch("/api/challenge/history.pdf", {
+	                            method: "POST",
+	                            headers: {"Content-Type": "application/json"},
+	                            body: JSON.stringify({token, test_date}),
+	                        });
+	                        if (!response.ok) throw new Error("Could not download results for this date.");
+	                        await savePdfDownload(response, `test-results-${dateLabel.replaceAll("/", "-")}.pdf`);
+	                    } catch (error) {
+	                        status.textContent = error.message;
+	                        status.className = "alert error";
+	                    } finally {
+	                        button.disabled = false;
+	                    }
+	                };
+	            } catch {
+	                // The current test remains usable if result history is temporarily unavailable.
+	            }
+	        }
+
+	        function progressMessage(progress) {
+	            const qualifying = progress.qualifying_subjects;
+	            if (qualifying === undefined) return "Score at least 50% in 3 different subjects to qualify for a rank.";
+	            return progress.rank_requirement_met
+	                ? `${qualifying} subjects scored 50% or higher. You qualify for ranking.`
+	                : `${qualifying} of 3 required subjects scored 50% or higher. Score at least 50% in 3 subjects to qualify.`;
+	        }
+
+	        function prepareTest(saved) {
+	            const student = saved.student;
+	            const challengeToken = saved.challengeToken ?? newToken();
+	            const card = document.getElementById("boardCard");
+	            const form = document.getElementById("boardForm");
+	            const board = document.getElementById("testBoard");
+	            const startButton = document.getElementById("startTestBtn");
+	            const preparingStatus = document.getElementById("preparingStatus");
+	            const alertBox = document.getElementById("alertBox");
+	            const subjectsGroup = document.getElementById("testSubjects");
+	            const subjectInputs = Array.from(subjectsGroup.querySelectorAll('input[name="subject"]'));
+	            const legacyBoardPicker = document.getElementById("legacyBoardPicker");
+	            legacyBoardPicker.hidden = Boolean(student.board);
+	            board.disabled = Boolean(student.board);
+	            const name = student.board === "Telangana State" ? "SSC" : student.board;
+	            document.getElementById("setupBoard").textContent = name ? `Board: ${name}` : "";
+	            card.hidden = false;
+
+	            function showError(error) {
+	                alertBox.textContent = error.message;
+	                alertBox.className = "alert error";
+	            }
+
+	            function openRound(session) {
+	                const round = session.active;
+	                const now = Date.now();
+	                const state = {
+	                    student: {...student, board: session.board, subjects: [round.subject]},
+	                    board: session.board,
+	                    challengeToken,
+	                    lookupSession: saved.lookupSession,
+	                    subject: round.subject,
+	                    mcqs: round.questions,
+	                    answers: round.answers,
+	                    currentIndex: 0,
+	                    startedAt: now,
+	                    deadline: now + round.remaining_ms,
+	                };
+	                sessionStorage.setItem(stateKey, JSON.stringify(state));
+	                card.hidden = true;
+	                document.getElementById("previousResults").hidden = true;
+	                initializeTest(state);
+	            }
+
+	            function showProgress(session) {
+	                loadPreviousResults(challengeToken);
+	                document.getElementById("challengeProgress").textContent = progressMessage(session);
+	                for (const input of subjectInputs) {
+	                    input.disabled = session.completed_subjects.includes(input.value);
+	                    input.closest("label").querySelector(".subject-state").hidden = !input.disabled;
+	                }
+	                const allSubmitted = subjectInputs.every(input => input.disabled);
+	                startButton.disabled = allSubmitted;
+	                form.hidden = allSubmitted;
+	                if (allSubmitted) {
+	                    document.getElementById("boardTitle").textContent = "All subjects submitted";
+	                }
+	                document.getElementById("backToRegistration").style.display = "none";
+	            }
+
+	            function loadSession(selectedBoard) {
+	                sessionStorage.setItem(stateKey, JSON.stringify({student, challengeToken, lookupSession: saved.lookupSession}));
+	                if (saved.lookupSession) {
+	                    return postJson("/api/challenge/resume", {board: selectedBoard, token: challengeToken});
+	                }
+	                return postJson("/api/challenge/session", {...student, board: selectedBoard, token: challengeToken});
+	            }
+
+	            let sessionReady = false;
+	            if (!saved.challengeToken) {
+	                document.getElementById("challengeProgress").textContent = progressMessage({qualifying_subjects: 0});
+	            }
+	            if (saved.challengeToken && student.board) {
+	                startButton.disabled = true;
+	                loadSession(student.board).then(session => {
+	                    sessionReady = true;
+	                    if (session.active) openRound(session);
+	                    else showProgress(session);
+	                }).catch(error => {
+	                    showError(error);
+	                    startButton.disabled = false;
+	                });
+	            }
+
+	            form.addEventListener("submit", async event => {
+	                event.preventDefault();
+	                if (startButton.disabled) return;
+	                const selectedBoard = student.board || board.value;
+	                const subject = subjectInputs.find(input => input.checked && !input.disabled)?.value;
+	                if (!selectedBoard || !subject) return;
+	                startButton.disabled = true;
+	                board.disabled = true;
+	                subjectsGroup.disabled = true;
+	                preparingStatus.hidden = false;
+	                alertBox.className = "alert";
+	                try {
+	                    if (!sessionReady) {
+	                        const session = await loadSession(selectedBoard);
+	                        sessionReady = true;
+	                        if (session.active) {
+	                            openRound(session);
+	                            return;
+	                        }
+	                    }
+	                    const session = await postJson("/api/challenge/start", {token: challengeToken, subject});
+	                    openRound(session);
+	                } catch (error) {
+	                    showError(error);
+	                    startButton.disabled = false;
+	                    board.disabled = Boolean(student.board);
+	                    subjectsGroup.disabled = false;
+	                } finally {
+	                    preparingStatus.hidden = true;
+	                }
+	            });
+	        }
+
+	        function initializeTest(appState) {
+	            const testDurationMs = (appState.challengeToken ? 15 : 60) * 60 * 1000;
+	            const deadline = appState.deadline ?? appState.startedAt + testDurationMs;
+	            appState.questionTimeMs ??= Object.fromEntries(
+	                Object.entries(appState.remainingSeconds ?? {}).map(([id, seconds]) => [id, (60 - seconds) * 1000])
+	            );
+	            let lastQuestionUpdate = Date.now();
+	            let timerInterval = null;
+	            let submitting = false;
+	            let savedAnswers = Promise.resolve();
+
+	            const testCard = document.getElementById("testCard");
+	            const resultCard = document.getElementById("resultCard");
+	            const alertBox = document.getElementById("alertBox");
+	            const studentBadge = document.getElementById("studentBadge");
+	            const progressText = document.getElementById("progressText");
+	            const subjectsText = document.getElementById("subjectsText");
+	            const timerBox = document.getElementById("timerBox");
+	            const timerDisplay = document.getElementById("timerDisplay");
+	            const questionSubject = document.getElementById("questionSubject");
+	            const questionText = document.getElementById("questionText");
+	            const optionsList = document.getElementById("optionsList");
+	            const prevBtn = document.getElementById("prevBtn");
+	            const nextBtn = document.getElementById("nextBtn");
+	            const submitTestBtn = document.getElementById("submitTestBtn");
+	            const submissionStatus = document.getElementById("submissionStatus");
+	            const downloadResultBtn = document.getElementById("downloadResultBtn");
+
+	            function persistState() {
+	                sessionStorage.setItem(stateKey, JSON.stringify(appState));
+	            }
+
+	            function showAlert(msg, type) {
+	                alertBox.textContent = msg;
+	                alertBox.className = `alert ${type}`;
+	            }
+
+	            function formatSeconds(sec) {
+	                const m = Math.floor(sec / 60).toString().padStart(2, "0");
+	                const s = (sec % 60).toString().padStart(2, "0");
+	                return `${m}:${s}`;
+	            }
+
+	            function remainingTestSeconds() {
+	                return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+	            }
+
+	            function recordQuestionTime() {
+	                const now = Math.min(Date.now(), deadline);
+	                const questionId = appState.mcqs[appState.currentIndex].id;
+	                const elapsed = Math.max(0, now - lastQuestionUpdate);
+	                appState.questionTimeMs[questionId] = (appState.questionTimeMs[questionId] ?? 0) + elapsed;
+	                lastQuestionUpdate = now;
+	            }
+
+	            function goToQuestion(index) {
+	                if (!appState.pendingSubmission) recordQuestionTime();
+	                appState.currentIndex = index;
+	                persistState();
+	                renderQuestion();
+	            }
+
+	            function updateTimerUI(secondsLeft) {
+	                timerDisplay.textContent = formatSeconds(secondsLeft);
+	                timerBox.className = "timer-box";
+	                if (secondsLeft <= 10) {
+	                    timerBox.classList.add("danger");
+	                } else if (secondsLeft <= 25) {
+	                    timerBox.classList.add("warning");
+	                }
+	            }
+
+	            function renderQuestion() {
+	                const total = appState.mcqs.length;
+	                const currentQ = appState.mcqs[appState.currentIndex];
+	                const secondsLeft = appState.pendingSubmission
+	                    ? testDurationMs / 1000 - appState.pendingSubmission.total_time_taken_seconds
+	                    : remainingTestSeconds();
+	                const isLocked = submitting || Boolean(appState.pendingSubmission) || secondsLeft === 0;
+
+	                progressText.textContent = `Question ${appState.currentIndex + 1} of ${total}`;
+	                questionSubject.textContent = currentQ.subject;
+	                questionText.textContent = currentQ.question;
+	                updateTimerUI(secondsLeft);
+
+	                optionsList.innerHTML = "";
+	                const optionKeys = ["A", "B", "C", "D"];
+	                optionKeys.forEach((key) => {
+	                    const optionValue = currentQ.options[key];
+	                    if (!optionValue) return;
+
+	                    const label = document.createElement("label");
+	                    label.className = "option-item";
+	                    if (appState.answers[currentQ.id] === key) {
+	                        label.classList.add("selected");
+	                    }
+	                    if (isLocked) {
+	                        label.style.opacity = "0.65";
+	                        label.style.cursor = "not-allowed";
+	                    }
+
+	                    const radio = document.createElement("input");
+	                    radio.type = "radio";
+	                    radio.name = `q_${currentQ.id}`;
+	                    radio.value = key;
+	                    radio.checked = appState.answers[currentQ.id] === key;
+	                    radio.disabled = isLocked;
+
+	                    radio.addEventListener("change", () => {
+	                        if (!submitting && !appState.pendingSubmission && remainingTestSeconds() > 0) {
+	                            appState.answers[currentQ.id] = key;
+	                            if (appState.challengeToken) {
+	                                savedAnswers = savedAnswers.then(() => postJson("/api/challenge/answer", {
+	                                    token: appState.challengeToken, subject: appState.subject, question_id: currentQ.id, option: key,
+	                                })).catch(() => {
+	                                    showAlert("An answer could not be saved to the server. Submit before time runs out to send your saved answers.", "error");
+	                                });
+	                            }
+	                            persistState();
+	                            renderQuestion();
+	                        }
+	                    });
+
+	                    const span = document.createElement("span");
+	                    const optionLabel = document.createElement("strong");
+	                    optionLabel.textContent = `${key}.`;
+	                    span.append(optionLabel, " " + optionValue);
+
+	                    label.appendChild(radio);
+	                    label.appendChild(span);
+	                    optionsList.appendChild(label);
+	                });
+
+	                prevBtn.disabled = isLocked || appState.currentIndex === 0;
+	                nextBtn.disabled = isLocked || appState.currentIndex === total - 1;
+	            }
+
+	            function updateTestTimer() {
+	                recordQuestionTime();
+	                persistState();
+	                const secondsLeft = remainingTestSeconds();
+	                updateTimerUI(secondsLeft);
+	                if (secondsLeft === 0) {
+	                    submitTest(true);
+	                }
+	            }
+
+	            function startTestTimer() {
+	                timerInterval = setInterval(updateTestTimer, 1000);
+	                updateTestTimer();
+	            }
+
+	            prevBtn.addEventListener("click", () => {
+	                if (!prevBtn.disabled && appState.currentIndex > 0) {
+	                    goToQuestion(appState.currentIndex - 1);
+	                }
+	            });
+
+	            nextBtn.addEventListener("click", () => {
+	                if (!nextBtn.disabled && appState.currentIndex < appState.mcqs.length - 1) {
+	                    goToQuestion(appState.currentIndex + 1);
+	                }
+	            });
+
+	            function formatResultOption(key, options) {
+	                if (!key) return null;
+	                return options[key] ? key + ". " + options[key] : key;
+	            }
+
+	            async function downloadTestResult(report) {
+	                downloadResultBtn.disabled = true;
+	                alertBox.className = "alert";
+	                try {
+	                    const isChallenge = Boolean(appState.challengeToken);
+	                    const endpoint = isChallenge ? "/api/challenge/results.pdf" : "/api/test-result.pdf";
+	                    const payload = isChallenge ? {token: appState.challengeToken} : report;
+	                    const response = await fetch(endpoint, {
+	                        method: "POST",
+	                        headers: {"Content-Type": "application/json"},
+	                        body: JSON.stringify(payload),
+	                    });
+	                    if (!response.ok) throw new Error("Could not download the PDF. Please try again.");
+
+	                    await savePdfDownload(response, isChallenge ? "test-results.pdf" : "test-result.pdf");
+	                } catch (err) {
+	                    showAlert(err.message, "error");
+	                } finally {
+	                    downloadResultBtn.disabled = false;
+	                }
+	            }
+
+	            function buildSubmission() {
+	                recordQuestionTime();
+	                if (appState.challengeToken) {
+	                    return {
+	                        token: appState.challengeToken, subject: appState.subject, answers: {...appState.answers},
+	                        total_time_taken_seconds: testDurationMs / 1000 - remainingTestSeconds(),
+	                    };
+	                }
+	                const totalQuestions = appState.mcqs.length;
+	                let attemptedCount = 0;
+	                let correctCount = 0;
+	                const totalTimeSpent = testDurationMs / 1000 - remainingTestSeconds();
+
+	                const answerRecords = appState.mcqs.map((q) => {
+	                    const selected = appState.answers[q.id] || null;
+	                    const timeSpent = Math.floor((appState.questionTimeMs[q.id] ?? 0) / 1000);
+
+	                    if (selected) attemptedCount += 1;
+	                    const isCorrect = Boolean(selected && q.correct_option && selected === q.correct_option);
+	                    if (isCorrect) correctCount += 1;
+
+	                    return {
+	                        question_id: q.id,
+	                        subject: q.subject,
+	                        question: q.question,
+	                        selected_option: selected,
+	                        correct_option: q.correct_option || null,
+	                        is_correct: isCorrect,
+	                        time_spent_seconds: timeSpent,
+	                    };
+	                });
+
+	                const scorePercentage = totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0;
+
+	                return {
+	                    submission_key: newToken(),
+	                    board: appState.board ?? null,
+	                    email_id: appState.student.email_id ?? null,
+	                    username: appState.student.username,
+	                    contact_number: appState.student.contact_number,
+	                    student_class: appState.student.student_class ?? null,
+	                    address: appState.student.address,
+	                    subjects: appState.student.subjects,
+	                    total_questions: totalQuestions,
+	                    attempted_questions: attemptedCount,
+	                    correct_answers: correctCount,
+	                    score_percentage: scorePercentage,
+	                    total_time_taken_seconds: totalTimeSpent,
+	                    answers: answerRecords,
+	                };
+	            }
+
+	            function submissionPending() {
+	                return !appState.submitted && (submitting || Boolean(appState.pendingSubmission));
+	            }
+
+	            window.addEventListener("beforeunload", event => {
+	                if (submissionPending()) {
+	                    event.preventDefault();
+	                    event.returnValue = true;
+	                }
+	            });
+
+	            async function submitTest(autoTriggered = false) {
+	                if (appState.submitted || submitting) return;
+
+	                if (!autoTriggered && !appState.pendingSubmission && remainingTestSeconds() > 0) {
+	                    const confirmed = confirm("Are you sure you want to submit your test? You cannot change answers after submission.");
+	                    if (!confirmed) return;
+	                }
+
+	                submitting = true;
+	                protectTestHistory();
+	                submitTestBtn.disabled = true;
+	                submitTestBtn.textContent = "Submitting...";
+	                submissionStatus.hidden = false;
+	                alertBox.className = "alert";
+	                clearInterval(timerInterval);
+
+	                try {
+	                    const payload = appState.pendingSubmission ??= buildSubmission();
+	                    persistState();
+	                    renderQuestion();
+
+	                    await savedAnswers;
+	                    const data = await postJson(appState.challengeToken ? "/api/challenge/submit" : "/api/submit-test", payload);
+	                    if (appState.challengeToken) {
+	                        appState.result = data;
+	                        appState.submitted = true;
+	                        persistState();
+	                        showResult(data, data.report);
+	                    } else {
+	                        appState.submitted = true;
+	                        sessionStorage.removeItem(stateKey);
+	                        const report = {
+	                            student_name: payload.username, board: payload.board, subjects: payload.subjects,
+	                            contact_number: payload.contact_number,
+	                            answers: payload.answers.map((answer, index) => {
+	                                const options = appState.mcqs[index].options;
+	                                return {
+	                                    question: answer.question,
+	                                    selected_option: formatResultOption(answer.selected_option, options),
+	                                    correct_option: formatResultOption(answer.correct_option, options),
+	                                    is_correct: answer.is_correct,
+	                                };
+	                            }),
+	                        };
+	                        showResult({...payload, submission_id: data.submission_id}, report);
+	                    }
+	                } catch (err) {
+	                    showAlert(err instanceof TypeError ? "Connection interrupted. Use Retry Submission to send your saved answers." : err.message, "error");
+	                    submitTestBtn.textContent = appState.pendingSubmission ? "Retry Submission" : "Submit Test";
+	                } finally {
+	                    submitting = false;
+	                    submissionStatus.hidden = true;
+	                    if (!appState.submitted) {
+	                        submitTestBtn.disabled = false;
+	                        renderQuestion();
+	                        if (!appState.pendingSubmission && remainingTestSeconds() > 0) startTestTimer();
+	                    }
+	                }
+	            }
+
+	            const remarksForm = document.getElementById("remarksForm");
+	            if (appState.challengeToken) {
+	                const remarksInput = document.getElementById("candidateRemarks");
+	                const remarksButton = document.getElementById("submitRemarksBtn");
+	                const remarksStatus = document.getElementById("remarksStatus");
+
+	                remarksForm.addEventListener("submit", async event => {
+	                    event.preventDefault();
+	                    if (remarksButton.disabled) return;
+	                    const remarks = remarksInput.value.trim();
+	                    if (!remarks || remarksInput.value.length > 1024) {
+	                        remarksStatus.textContent = "Enter a remark of up to 1,024 characters.";
+	                        remarksStatus.className = "alert error";
+	                        return;
+	                    }
+
+	                    remarksButton.disabled = true;
+	                    remarksInput.readOnly = true;
+	                    remarksStatus.className = "alert";
+	                    try {
+	                        const response = await postJson("/api/challenge/remarks", {token: appState.challengeToken, remarks});
+	                        remarksInput.value = "";
+	                        remarksStatus.textContent = response.message;
+	                        remarksStatus.className = "alert success";
+	                    } catch (error) {
+	                        remarksStatus.textContent = error.message;
+	                        remarksStatus.className = "alert error";
+	                    } finally {
+	                        remarksInput.readOnly = false;
+	                        remarksButton.disabled = false;
+	                    }
+	                });
+	            }
+
+	            function showResult(result, report) {
+	                testCard.style.display = "none";
+	                resultCard.style.display = "block";
+	                document.getElementById("submissionRef").textContent = result.subject
+	                    ? `${result.subject} submitted. Submission ID: ${result.submission_id}`
+	                    : `Submission ID: ${result.submission_id}`;
+	                document.getElementById("statScore").textContent = `${result.score_percentage.toFixed(1)}%`;
+	                document.getElementById("statCorrect").textContent = `${result.correct_answers} / ${result.total_questions}`;
+	                document.getElementById("statTime").textContent = `${result.total_time_taken_seconds}s`;
+	                downloadResultBtn.onclick = () => downloadTestResult(report);
+	                if (appState.challengeToken) {
+	                    loadPreviousResults(appState.challengeToken);
+	                    remarksForm.hidden = false;
+	                    document.getElementById("rankProgress").textContent = progressMessage(result);
+	                    const next = document.getElementById("nextSubjectBtn");
+	                    const subjectInputs = document.querySelectorAll('#testSubjects input[name="subject"]');
+	                    const hasRemainingSubject = Array.from(subjectInputs).some(input => !result.completed_subjects.includes(input.value));
+	                    next.hidden = !hasRemainingSubject;
+	                    next.onclick = null;
+	                    if (hasRemainingSubject) {
+	                        next.onclick = () => {
+	                            sessionStorage.setItem(stateKey, JSON.stringify({
+	                                student: appState.student, challengeToken: appState.challengeToken, lookupSession: appState.lookupSession,
+	                            }));
+	                            window.location.reload();
+	                        };
+	                    }
+	                }
+	            }
+
+	            if (appState.result) {
+	                showResult(appState.result, appState.result.report);
+	                return;
+	            }
+
+	            submitTestBtn.addEventListener("click", () => submitTest(false));
+
+	            // Initialize UI
+	            const studentDetail = appState.student.school || appState.student.student_class;
+	            studentBadge.textContent = studentDetail
+	                ? `${appState.student.username} (${studentDetail})`
+	                : appState.student.username || "";
+	            const subjects = `Subjects: ${appState.student.subjects.join(", ")}`;
+	            const boardName = appState.board?.toLowerCase() === "all" ? "All boards" : appState.board;
+	            subjectsText.textContent = boardName ? `Board: ${boardName} | ${subjects}` : subjects;
+	            testCard.style.display = "block";
+	            renderQuestion();
+	            if (appState.pendingSubmission) {
+	                submitTest(true);
+	            } else {
+	                startTestTimer();
+	            }
+	        }
+	    </script>
+	</body>
+	</html>

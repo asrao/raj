@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranks | Assessment Admin</title>
+    <link rel="stylesheet" href="/static/styles.css?v=pink-header">
+    <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+    {% from "_adminnavbar.html" import navbar %}
+    {{ navbar(back_to_admin=true) }}
+
+    <main class="container admin ranks">
+        <section class="card" aria-labelledby="ranks-title">
+            <div class="card-header">
+                <h2 id="ranks-title">Ranks</h2>
+                <p>Students qualify by scoring at least {{ minimum_percentage }}% in each of at least 3 different subjects. Higher percentages rank first, and equal percentages share a rank.</p>
+            </div>
+
+            <div class="admin-tools">
+                {% if subjects %}
+                <form method="get" action="/admin/ranks" class="admin-controls admin-search" id="rankFilters">
+                    <label for="rankSubject">Subject</label>
+                    <select id="rankSubject" name="subject">
+                        {% for name in subjects %}
+                        <option value="{{ name }}"{% if name == subject %} selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-secondary">Show ranks</button>
+                </form>
+                <a class="btn btn-secondary" href="/admin/ranks/pdf?subject={{ subject|urlencode }}">Download subject ranks (PDF)</a>
+                {% endif %}
+                <a class="btn btn-primary" href="/admin/ranks/pdf">Download full ranks (PDF)</a>
+            </div>
+
+            {% if ranks %}
+            <div class="admin-table-scroll">
+                <table class="admin-table rank-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Candidate name</th>
+                            <th scope="col">Email ID</th>
+                            <th scope="col">Contact number</th>
+                            <th scope="col">Rank</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for candidate in ranks %}
+                        <tr>
+                            <td>{{ candidate.candidate_name }}</td>
+                            <td>{{ candidate.email_id }}</td>
+                            <td>{{ candidate.contact_number }}</td>
+                            <td>{{ candidate.rank }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% elif subject %}
+            <p class="admin-empty">No candidates qualified for {{ subject }}.</p>
+            {% else %}
+            <p class="admin-empty">No subjects are available.</p>
+            {% endif %}
+        </section>
+    </main>
+    {% include "_footer.html" %}
+    {% if subjects %}
+    <script>
+        const subjectPicker = document.getElementById("rankSubject");
+        subjectPicker.addEventListener("change", () => subjectPicker.form.requestSubmit());
+    </script>
+    {% endif %}
+</body>
+</html>

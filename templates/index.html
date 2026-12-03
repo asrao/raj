@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10th Class MCQ Challenge 2026 | {{ brand_name }}</title>
+    <style>
+:root {
+    --pink: #c2185b;
+    --page: #fff7f9;
+    --border: #f5c5d6;
+    --ink: #161520;
+    --green: #0f7b6c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Arial Narrow", "Bahnschrift SemiCondensed", "Segoe UI", sans-serif;
+    line-height: 1.55;
+}
+
+.challenge-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 5.5rem;
+    padding: 0.9rem 4vw 1rem;
+    background: var(--pink);
+    color: #fff;
+}
+
+.challenge-share {
+    position: relative;
+    z-index: 1;
+    margin-left: auto;
+}
+
+.challenge-share summary {
+    cursor: pointer;
+    color: #fff;
+    font-weight: 700;
+}
+
+.challenge-share-options {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: max-content;
+    min-width: 10rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 4px 14px #16152026;
+
+
+}
+
+.challenge-share-options a:not([hidden]) {
+    display: block;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.35rem;
+    color: var(--pink);
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+}
+
+.challenge-share-options a:hover,
+.challenge-share-options a:focus-visible {
+    background: var(--page);
+}
+
+.challenge-share-options p {
+    padding: 0.45rem 0.65rem;
+}
+.challenge-close:focus-visible {
+    background: #ffffff26;
+}
+.site-footer {
+    margin-top: auto;
+    padding: 1rem;
+    border-top: 1px solid var(--border);
+    background: #fff;
+    text-align: center;
+}
+
+.challenge-banner p {
+    margin: 0;
+}
+
+.challenge-banner .challenge-brand {
+    margin-bottom: 0.125rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.challenge-main {
+    width: min(38.75rem, calc(100% - 2rem));
+    margin: 1.5rem auto 3rem;
+    position: relative;
+    left: 0.75rem;
+}
+
+.challenge-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 19.5rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.challenge-intro h1 {
+    margin: 0;
+    font-size: clamp(2.125rem, 5.5vw, 2.875rem);
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+}
+
+.challenge-intro p {
+    margin: 1rem 0;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+}
+
+.challenge-button {
+    display: inline-block;
+    padding: 0.95rem 1.3rem;
+    border-radius: 999px;
+    background: var(--pink);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.challenge-button:hover {
+    background: #a1134b;
+}
+
+.contact-form {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.contact-form label {
+    font-weight: 700;
+}
+
+.challenge-button:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+}
+
+.contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.contact-actions input {
+    flex: 1 1 9rem;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    font: inherit;
+}
+
+.contact-actions .challenge-button {
+    border: 0;
+    padding: 0.65rem 1rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.contact-actions .challenge-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.challenge-intro .contact-error {
+    margin: 0;
+    color: #9d174d;
+    font-size: 0.9rem;
+}
+
+.challenge-button:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+}
+
+.answer-preview {
+    position: relative;
+    margin: 4rem 0 0;
+    padding: 1.4rem 1rem 1.75rem;
+    border: 2px solid var(--pink);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0.4rem 0.6rem 0 #fae2eb;
+}
+
+.answer-preview figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed var(--border);
+    color: var(--pink);
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-transform: uppercase;
+}
+
+.answer-preview table {
+    width: 100%;
+    margin-top: 0.45rem;
+    border-spacing: 0;
+    font-size: 0.9rem;
+}
+
+.answer-preview th {
+    padding-right: 0.25rem;
+    font-weight: 500;
+    text-align: left;
+}
+
+.answer-preview td {
+    padding: 0.37rem 0;
+    text-align: center;
+}
+
+.answer-preview td span {
+    display: inline-grid;
+    width: 1.45rem;
+    height: 1.75rem;
+    place-items: center;
+    border: 2px solid var(--pink);
+    border-radius: 50%;
+    color: var(--pink);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.answer-preview td .marked {
+    background: var(--pink);
+    color: #fff;
+}
+
+.rank-badge {
+    position: absolute;
+    right: -0.3rem;
+    bottom: -1rem;
+    margin: 0;
+    padding: 0.4rem 0.85rem;
+    font-size: 1.075rem;
+    transform: rotate(-8deg);
+    border-radius: 0.55rem;
+    background: var(--green);
+    box-shadow: 0 4px 10px #16152033;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.challenge-steps {
+    margin-top: 1rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: #fff;
+}
+
+.challenge-steps h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.7rem;
+    line-height: 1.25;
+}
+
+.challenge-steps ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.challenge-steps li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+    counter-increment: step;
+}
+
+.challenge-steps li + li {
+    border-top: 1px solid var(--border);
+}
+
+.challenge-steps li::before {
+    display: inline-grid;
+    flex: 0 0 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border: 2px solid var(--pink);
+    border-radius: 50%;
+    color: var(--pink);
+    content: counter(step);
+}
+
+@media (max-width: 36rem) {
+    .challenge-banner { padding-inline: 1rem; }
+    .challenge-hero { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .challenge-main { left: 0; }
+    .answer-preview { width: min(100%, 19rem); margin-top: 0; }
+    .challenge-steps { margin-top: 2.75rem; }
+}
+    </style>
+</head>
+<body>
+    <header class="challenge-banner">
+        <div>
+            <p class="challenge-brand">{{ brand_name }}</p>
+            <p>10th Class MCQ Challenge &middot; SSC (Telangana) &middot; CBSE &middot; ICSE</p>
+        </div>
+        <details class="challenge-share" id="challengeShare">
+            <summary>Share with Friends</summary>
+            <div class="challenge-share-options">
+                <a id="shareWhatsApp" target="_blank" rel="noopener noreferrer" class="challenge-close" hidden>WhatsApp</a>
+
+            </div>
+        </details>
+    </header>
+
+    <main class="challenge-main">
+        <section class="challenge-hero" aria-labelledby="challenge-title">
+            <div class="challenge-intro">
+                <h1 id="challenge-title">Score 50%<br>in any 3<br>subjects. Win<br>a free gift.</h1>
+                <p>Free online MCQ challenge for <strong>10th class students</strong> of SSC (Telangana), CBSE and ICSE. Take it on your mobile or laptop &mdash; 20 questions, 15 minutes per subject.</p>
+                <!--<a class="challenge-button" href="/register.html">Register &amp; start</a> -->
+                 <form class="contact-form" id="contactForm" method="post" action="/api/challenge/contact">
+				                    <label for="lookupNumber">Enter your mobile number</label>
+				                    <div class="contact-actions">
+				                        <input id="lookupNumber" type="tel" inputmode="numeric" autocomplete="tel-national"
+				                               placeholder="10-digit number" maxlength="10" pattern="[0-9]{10}" required>
+				                        <button id="continueButton" type="submit" class="challenge-button" disabled>Continue</button>
+				                    </div>
+				                    <p id="contactError" class="contact-error" role="alert" hidden></p>
+                </form>
+            </div>
+                         <figure class="answer-preview" aria-label="Sample 10th class answer sheet">
+                <figcaption><span>ANSWER SHEET &middot; 10th</span><span>20 Q &middot; 15:00</span></figcaption>
+                <table aria-label="Example answer selections">
+                    <tbody>
+                        <tr><th scope="row">Maths</th><td><span>A</span></td><td><span class="marked">B</span></td><td><span>C</span></td><td><span>D</span></td></tr>
+                        <tr><th scope="row">Physics</th><td><span>A</span></td><td><span>B</span></td><td><span>C</span></td><td><span class="marked">D</span></td></tr>
+                        <tr><th scope="row">Chemistry</th><td><span class="marked">A</span></td><td><span>B</span></td><td><span>C</span></td><td><span>D</span></td></tr>
+                        <tr><th scope="row">Biology</th><td><span>A</span></td><td><span>B</span></td><td><span class="marked">C</span></td><td><span>D</span></td></tr>
+                    </tbody>
+                </table>
+                <p class="rank-badge">FREE GIFT</p>
+            </figure>
+        </section>
+
+        <section class="challenge-steps" aria-labelledby="steps-title">
+            <h2 id="steps-title">How it works</h2>
+            <ol>
+                <li><span>Register with your details and choose <strong>one board</strong> &mdash; SSC, CBSE or ICSE.</span></li>
+                <li><span>Pick a subject: Maths, Physics, Chemistry, Biology or Social. Each test has <strong>20 questions</strong> and lasts 15 minutes.</span></li>
+                <li>Score 50% in any 3 subjects to win a free gift.</li>
+                <li>Qualify in any 3 subjects and get a free gift — collect it at our campus, or our team delivers it to your home.</li>
+            </ol>
+        </section>
+    </main>
+    <footer class="site-footer">&copy; {{ brand_name }}</footer>
+    <script src="../static/share.js?v=brand" defer></script>
+    <script src="../static/contact-lookup.js?v=3" defer></script>
+</body>
+</html>
